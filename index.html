@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Stay Healthy - Interactive Worksheet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --yellow: #FFD93D;
+            --dark-blue: #1A374D;
+            --dark-pink: #FF6B6B;
+            --light-bg: #FFFBEB;
+        }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-blue);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container-box {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+            border: 8px solid var(--yellow);
+            position: relative;
+        }
+        .header {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .btn-primary {
+            background-color: var(--dark-pink);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            transition: transform 0.2s, background-color 0.2s;
+            cursor: pointer;
+            border: none;
+            display: inline-block;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            background-color: #e05a5a;
+        }
+        .input-field {
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 10px 15px;
+            width: 100%;
+            margin-bottom: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus {
+            border-color: var(--dark-pink);
+        }
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 3px solid #eee;
+            transition: border-color 0.3s;
+        }
+        .card.correct { border-color: #4ADE80 !important; }
+        .card.wrong { border-color: #F87171 !important; }
+        
+        .draggable {
+            cursor: grab;
+            padding: 8px 16px;
+            background: var(--yellow);
+            border-radius: 8px;
+            margin: 5px;
+            display: inline-block;
+            font-weight: 600;
+            user-select: none;
+        }
+        .dropzone {
+            width: 120px;
+            height: 120px;
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            text-align: center;
+            font-size: 0.8rem;
+            background: #fdfdfd;
+        }
+        .dropzone.dragover { background: #fffbeb; border-color: var(--yellow); }
+
+        .match-btn {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 10px;
+            cursor: pointer;
+            background: white;
+        }
+        .match-btn.selected { background: var(--yellow); border-color: var(--dark-blue); }
+        .match-btn.paired { background: #f0f0f0; border-color: #ccc; cursor: default; }
+
+        .hidden { display: none; }
+        
+        .animate-pop { animation: pop 0.3s ease-out; }
+        @keyframes pop {
+            0% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-box mx-4 my-8">
+        <!-- SCREEN 1: LOGIN -->
+        <div id="screen-login" class="p-8 text-center animate-pop">
+            <h1 class="text-4xl font-bold mb-2 text-dark-blue" style="color: var(--dark-blue)">How to stay healthy</h1>
+            <p class="text-gray-600 mb-8">English | Healthy lifestyle | 15–20 minutes</p>
+            
+            <div class="max-w-xs mx-auto text-left">
+                <label class="block font-semibold mb-1">FULL NAME *</label>
+                <input type="text" id="student-name" class="input-field" placeholder="Enter your full name">
+                
+                <label class="block font-semibold mb-1">CLASS *</label>
+                <input type="text" id="student-class" class="input-field" placeholder="Enter your class">
+                
+                <div class="mt-4 text-center">
+                    <button onclick="startQuiz()" class="btn-primary w-full text-lg">START</button>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-sm text-gray-500 bg-yellow-50 p-4 rounded-xl">
+                <strong>Instruction:</strong> Look at the pictures, read the text, and complete the tasks. Choose, match, drag and drop, or answer as required.
+            </div>
+        </div>
+
+        <!-- SCREEN 2: QUIZ CONTENT -->
+        <div id="screen-quiz" class="hidden">
+            <div class="header">
+                <h2 class="text-xl font-bold">How to stay healthy</h2>
+                <div id="user-info-bar" class="text-sm opacity-90 mt-1"></div>
+            </div>
+
+            <div class="p-6 max-h-[70vh] overflow-y-auto">
+                <!-- Q1: DRAG AND DROP -->
+                <div class="card" id="q1-card">
+                    <h3 class="font-bold text-lg mb-4 text-pink-600">QUESTION 1 – DRAG AND DROP (2 pts)</h3>
+                    <p class="mb-4 text-sm">Drag the words to the correct pictures:</p>
+                    
+                    <div id="draggables-container" class="flex flex-wrap gap-2 mb-6 p-4 bg-gray-50 rounded-xl">
+                        <div class="draggable" draggable="true" id="drag-chips">chips</div>
+                        <div class="draggable" draggable="true" id="drag-sugar">sugar</div>
+                        <div class="draggable" draggable="true" id="drag-exercise">exercise</div>
+                        <div class="draggable" draggable="true" id="drag-healthy">healthy</div>
+                        <div class="draggable" draggable="true" id="drag-strong">strong</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="bg-blue-50 w-20 h-20 rounded-lg flex items-center justify-center text-3xl">🍟</div>
+                            <div class="dropzone" id="drop-chips">Drop here</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="bg-blue-50 w-20 h-20 rounded-lg flex items-center justify-center text-3xl">🍬</div>
+                            <div class="dropzone" id="drop-sugar">Drop here</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="bg-blue-50 w-20 h-20 rounded-lg flex items-center justify-center text-3xl">⚽</div>
+                            <div class="dropzone" id="drop-exercise">Drop here</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="bg-blue-50 w-20 h-20 rounded-lg flex items-center justify-center text-3xl">🥗</div>
+                            <div class="dropzone" id="drop-healthy">Drop here</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="bg-blue-50 w-20 h-20 rounded-lg flex items-center justify-center text-3xl">💪</div>
+                            <div class="dropzone" id="drop-strong">Drop here</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q2: MATCHING -->
+                <div class="card" id="q2-card">
+                    <h3 class="font-bold text-lg mb-4 text-pink-600">QUESTION 2 – MATCHING (2 pts)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <button class="match-btn" id="match-l-1" onclick="selectMatch('L', 1)">Exercise</button>
+                            <button class="match-btn" id="match-l-2" onclick="selectMatch('L', 2)">Food</button>
+                            <button class="match-btn" id="match-l-3" onclick="selectMatch('L', 3)">Drinks</button>
+                        </div>
+                        <div>
+                            <button class="match-btn" id="match-r-A" onclick="selectMatch('R', 'A')">A. Drink water and milk</button>
+                            <button class="match-btn" id="match-r-B" onclick="selectMatch('R', 'B')">B. Eat fruit, vegetables, meat, and fish</button>
+                            <button class="match-btn" id="match-r-C" onclick="selectMatch('R', 'C')">C. Play sports and exercise every day</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q3: MULTIPLE CHOICE -->
+                <div class="card" id="q3-card">
+                    <h3 class="font-bold text-lg mb-4 text-pink-600">QUESTION 3 – MULTIPLE CHOICE (2 pts)</h3>
+                    <p class="font-semibold mb-4">What should you do to stay healthy?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center p-3 border rounded-xl hover:bg-gray-50 cursor-pointer">
+                            <input type="radio" name="q3" value="A" class="mr-3"> A. Eat candy every day
+                        </label>
+                        <label class="flex items-center p-3 border rounded-xl hover:bg-gray-50 cursor-pointer">
+                            <input type="radio" name="q3" value="B" class="mr-3"> B. Do not exercise
+                        </label>
+                        <label class="flex items-center p-3 border rounded-xl hover:bg-gray-50 cursor-pointer">
+                            <input type="radio" name="q3" value="C" class="mr-3"> C. Eat healthy food and exercise
+                        </label>
+                        <label class="flex items-center p-3 border rounded-xl hover:bg-gray-50 cursor-pointer">
+                            <input type="radio" name="q3" value="D" class="mr-3"> D. Drink only soft drinks
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q4: TRUE / FALSE -->
+                <div class="card" id="q4-card">
+                    <h3 class="font-bold text-lg mb-4 text-pink-600">QUESTION 4 – TRUE / FALSE (2 pts)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="p-2 text-left">Statement</th>
+                                    <th class="p-2">True</th>
+                                    <th class="p-2">False</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b">
+                                    <td class="p-2">You should get lots of exercise</td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf0" value="true"></td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf0" value="false"></td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="p-2">Playing outside with friends is good exercise</td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf1" value="true"></td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf1" value="false"></td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="p-2">You should eat candy every day</td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf2" value="true"></td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf2" value="false"></td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="p-2">Meat and fish aren’t good for you</td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf3" value="true"></td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf3" value="false"></td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="p-2">Sugar is bad for your teeth</td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf4" value="true"></td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf4" value="false"></td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="p-2">You shouldn’t drink milk</td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf5" value="true"></td>
+                                    <td class="p-2 text-center"><input type="radio" name="tf5" value="false"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Q5: SITUATION -->
+                <div class="card" id="q5-card">
+                    <h3 class="font-bold text-lg mb-2 text-pink-600">QUESTION 5 – SITUATION (2 pts)</h3>
+                    <p class="mb-2 italic text-sm">Situation: You want to stay healthy every day.</p>
+                    <p class="font-semibold mb-3">Task: What will you do to stay healthy?</p>
+                    <textarea id="q5-answer" class="input-field h-24" placeholder="Write your answer here..."></textarea>
+                    <p class="text-xs text-gray-500">Hint: Mention exercise, food, or drinks.</p>
+                </div>
+
+                <div class="text-center pb-8">
+                    <button onclick="submitQuiz()" class="btn-primary text-xl px-12">SUBMIT / GRADE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULT -->
+        <div id="screen-result" class="hidden p-8 text-center animate-pop">
+            <div id="result-icon" class="text-6xl mb-4">🏆</div>
+            <h2 class="text-3xl font-bold mb-2">Well Done!</h2>
+            
+            <div class="bg-gray-100 p-6 rounded-2xl mb-6 inline-block min-w-[300px]">
+                <p class="text-lg font-semibold" id="result-name"></p>
+                <p class="text-md text-gray-600 mb-4" id="result-class"></p>
+                
+                <div class="text-4xl font-bold text-dark-blue mb-2">
+                    Score: <span id="final-score">0</span> / 10
+                </div>
+                <p class="text-sm font-medium text-pink-600" id="result-counts"></p>
+            </div>
+            
+            <div id="result-feedback" class="text-2xl font-bold mb-8"></div>
+            
+            <button onclick="location.reload()" class="btn-primary">RESTART</button>
+        </div>
+    </div>
+
+    <script>
+        let studentData = { name: '', class: '' };
+        let matchingState = { L: null, R: null };
+        let studentAnswers = {
+            q1: {}, // drag and drop
+            q2: {}, // matching
+            q3: '', // mcq
+            q4: [], // true/false
+            q5: ''  // situation
+        };
+
+        // --- NAVIGATION ---
+        function startQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            const classValue = document.getElementById('student-class').value.trim();
+            
+            if (!name || !classValue) {
+                alert("Please enter both Full Name and Class!");
+                return;
+            }
+            
+            studentData.name = name;
+            studentData.class = classValue;
+            
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('user-info-bar').innerHTML = `Student: <strong>${name}</strong> | Class: <strong>${classValue}</strong>`;
+            window.scrollTo(0, 0);
+        }
+
+        // --- DRAG AND DROP LOGIC ---
+        const draggables = document.querySelectorAll('.draggable');
+        const dropzones = document.querySelectorAll('.dropzone');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('opacity-50');
+            });
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('opacity-50');
+            });
+        });
+
+        dropzones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('dragover');
+            });
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                const dragId = document.querySelector('.opacity-50').id;
+                const draggableElement = document.getElementById(dragId);
+                
+                // If there's already an item, return it to container
+                if (zone.children.length > 0 && !zone.innerText.includes("Drop here")) {
+                    const existingText = zone.innerText;
+                    // For simplicity in this demo, we just replace. In a full app, we'd handle swapping.
+                }
+
+                zone.innerText = draggableElement.innerText;
+                studentAnswers.q1[zone.id] = draggableElement.innerText;
+                draggableElement.classList.add('hidden');
+            });
+        });
+
+        // --- MATCHING LOGIC ---
+        function selectMatch(side, value) {
+            const btn = document.getElementById(`match-${side.toLowerCase()}-${value}`);
+            if (btn.classList.contains('paired')) return;
+
+            // Deselect previous on same side
+            const siblings = document.querySelectorAll(`.match-btn[id^="match-${side.toLowerCase()}"]`);
+            siblings.forEach(s => s.classList.remove('selected'));
+
+            btn.classList.add('selected');
+            matchingState[side] = value;
+
+            if (matchingState.L && matchingState.R) {
+                // Pair them
+                const leftVal = matchingState.L;
+                const rightVal = matchingState.R;
+                
+                studentAnswers.q2[leftVal] = rightVal;
+
+                document.getElementById(`match-l-${leftVal}`).classList.remove('selected');
+                document.getElementById(`match-r-${rightVal}`).classList.remove('selected');
+                document.getElementById(`match-l-${leftVal}`).classList.add('paired');
+                document.getElementById(`match-r-${rightVal}`).classList.add('paired');
+                
+                document.getElementById(`match-l-${leftVal}`).innerText += ` → ${rightVal}`;
+
+                matchingState.L = null;
+                matchingState.R = null;
+            }
+        }
+
+        // --- GRADING ---
+        function submitQuiz() {
+            let totalPoints = 0;
+            let fullyCorrectQuestions = 0;
+
+            // Q1: Drag and Drop (Correct: chips, sugar, exercise, healthy, strong)
+            const q1Answers = { 'drop-chips': 'chips', 'drop-sugar': 'sugar', 'drop-exercise': 'exercise', 'drop-healthy': 'healthy', 'drop-strong': 'strong' };
+            let q1Score = 0;
+            let q1CorrectCount = 0;
+            for (let key in q1Answers) {
+                if (studentAnswers.q1[key] === q1Answers[key]) {
+                    q1CorrectCount++;
+                    q1Score += 0.4; // 5 items = 2 points
+                }
+            }
+            totalPoints += q1Score;
+            const q1Correct = q1CorrectCount === 5;
+            if (q1Correct) fullyCorrectQuestions++;
+            markCard('q1-card', q1Correct);
+
+            // Q2: Matching (1-C, 2-B, 3-A)
+            const q2Answers = { 1: 'C', 2: 'B', 3: 'A' };
+            let q2Score = 0;
+            let q2CorrectCount = 0;
+            for (let key in q2Answers) {
+                if (studentAnswers.q2[key] === q2Answers[key]) {
+                    q2CorrectCount++;
+                    q2Score += (2/3); 
+                }
+            }
+            totalPoints += q2Score;
+            const q2Correct = q2CorrectCount === 3;
+            if (q2Correct) fullyCorrectQuestions++;
+            markCard('q2-card', q2Correct);
+
+            // Q3: Multiple Choice (C)
+            const q3Selected = document.querySelector('input[name="q3"]:checked')?.value;
+            const q3Correct = q3Selected === 'C';
+            if (q3Correct) {
+                totalPoints += 2;
+                fullyCorrectQuestions++;
+            }
+            markCard('q3-card', q3Correct);
+
+            // Q4: True / False
+            const q4CorrectAnswers = ['true', 'true', 'false', 'false', 'true', 'false'];
+            let q4Score = 0;
+            let q4CorrectCount = 0;
+            for (let i = 0; i < 6; i++) {
+                const val = document.querySelector(`input[name="tf${i}"]:checked`)?.value;
+                if (val === q4CorrectAnswers[i]) {
+                    q4CorrectCount++;
+                    q4Score += (2/6);
+                }
+            }
+            totalPoints += q4Score;
+            const q4Correct = q4CorrectCount === 6;
+            if (q4Correct) fullyCorrectQuestions++;
+            markCard('q4-card', q4Correct);
+
+            // Q5: Situation (Keywords: exercise, food, water/drink)
+            const q5Text = document.getElementById('q5-answer').value.toLowerCase();
+            let q5Score = 0;
+            const keywords = ['exercise', 'sport', 'play', 'food', 'fruit', 'vegetable', 'water', 'milk', 'drink'];
+            let foundCount = 0;
+            if (q5Text.includes('exercise') || q5Text.includes('sport') || q5Text.includes('play')) foundCount++;
+            if (q5Text.includes('food') || q5Text.includes('eat') || q5Text.includes('fruit') || q5Text.includes('vegetable')) foundCount++;
+            if (q5Text.includes('water') || q5Text.includes('drink') || q5Text.includes('milk')) foundCount++;
+
+            if (foundCount >= 2) q5Score = 2;
+            else if (foundCount === 1) q5Score = 1;
+            
+            totalPoints += q5Score;
+            const q5Correct = q5Score === 2;
+            if (q5Correct) fullyCorrectQuestions++;
+            markCard('q5-card', q5Correct);
+
+            // Final Calculation
+            showResults(Math.min(10, Math.round(totalPoints * 10) / 10), fullyCorrectQuestions);
+        }
+
+        function markCard(id, isCorrect) {
+            const el = document.getElementById(id);
+            el.classList.remove('correct', 'wrong');
+            el.classList.add(isCorrect ? 'correct' : 'wrong');
+        }
+
+        function showResults(score, count) {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            
+            document.getElementById('result-name').innerText = studentData.name;
+            document.getElementById('result-class').innerText = "Class: " + studentData.class;
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('result-counts').innerText = `You got ${count} questions fully correct!`;
+
+            const feedbackEl = document.getElementById('result-feedback');
+            const iconEl = document.getElementById('result-icon');
+            const pct = (score / 10) * 100;
+
+            if (pct >= 90) {
+                feedbackEl.innerText = "Excellent!";
+                feedbackEl.style.color = "#10B981";
+                iconEl.innerText = "🌟";
+            } else if (pct >= 70) {
+                feedbackEl.innerText = "Good!";
+                feedbackEl.style.color = "#3B82F6";
+                iconEl.innerText = "👍";
+            } else if (pct >= 50) {
+                feedbackEl.innerText = "Try more!";
+                feedbackEl.style.color = "#F59E0B";
+                iconEl.innerText = "📚";
+            } else {
+                feedbackEl.innerText = "Review again!";
+                feedbackEl.style.color = "#EF4444";
+                iconEl.innerText = "✍️";
+            }
+            
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
